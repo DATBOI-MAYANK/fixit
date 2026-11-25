@@ -1,5 +1,7 @@
 import { verifyAccessToken } from "../utils/tokenUtils.js";
 import { devLog } from "../loger/devloger.js";
+import sessionModel from "../models/sessionModel.js";
+
 
 export const identifyUser = async (req, res, next) => {
     try {
@@ -21,6 +23,21 @@ export const identifyUser = async (req, res, next) => {
                 success: "false",
                 message: "Invalid access token"
             })
+        }
+
+        const activeSession = await sessionModel.findOne({
+            _id: result.decoded.sid,
+            userId: result.decoded.sub,
+            revokedAt: null,
+            expiresAt: { $gt: new Date() }
+        })
+
+
+        if (!activeSession) {
+            return res.status(401).json({
+                success: false,
+                message: "Session expired or revoked"
+            });
         }
 
         req.user = result.decoded;
