@@ -4,6 +4,7 @@ import sessionModel from "../models/sessionModel.js";
 import config from "../config/config.js";
 import { generateAccessToken, generateRefreshToken, hashToken, verifyRefreshToken } from "../utils/tokenUtils.js";
 import { devLog } from "../loger/devloger.js";
+import mongoose from "mongoose";
 
 export const register = async (req, res) => {
     try {
@@ -39,7 +40,7 @@ export const register = async (req, res) => {
 
 
     } catch (error) {
-        devLog("Register error: ",error.message)
+        devLog("Register error: ", error.message)
         return res.status(500).json({
             success: false,
             message: "Internal server error"
@@ -73,22 +74,22 @@ export const login = async (req, res) => {
         }
 
         const sessionId = new mongoose.Types.ObjectId();
-        const newAccessToken = generateAccessToken(existingUser._id,sessionId);
-        const newRefreshToken = generateRefreshToken(existingUser._id,sessionId);
-       
+        const newAccessToken = generateAccessToken(existingUser._id, sessionId);
+        const newRefreshToken = generateRefreshToken(existingUser._id, sessionId);
+
         const expiresAt = new Date(
             Date.now() + 7 * 24 * 60 * 60 * 1000
         );
 
         await sessionModel.create({
-            _id:sessionId,
+            _id: sessionId,
             userId: existingUser._id,
             refreshTokenHash: hashToken(newRefreshToken),
             device: req.headers["user-agent"] || "Unknown",
             expiresAt
         });
 
-   
+
         res.cookie("refreshToken", newRefreshToken, {
             httpOnly: true,
             secure: config.NODE_ENV === "production",
@@ -110,9 +111,13 @@ export const login = async (req, res) => {
         });
 
     } catch (error) {
+
+        devLog(error.stack)
+
         return res.status(500).json({
             success: false,
             message: "Internal server error"
+
         });
     }
 };
@@ -156,57 +161,93 @@ export const me = async (req, res) => {
 
 export const refreshToken = async (req, res) => {
     try {
-        const refreshToken = req.cookies?.refreshToken;
+        const incomingRefreshToken = req.cookies?.refreshToken;
 
-        if (!refreshToken) {
+        if (!incomingRefreshToken) {
             return res.status(401).json({
                 success: false,
-                message: "Refresh token missing"
-            });
+                message: "Refresh token misssing"
+            })
         }
 
-        const result = verifyRefreshToken(refreshToken);
+        const result = verifyRefreshToken(
+            incomingRefreshToken,
+            config.REFRESH_TOKEN_SECRET
+        )
 
         if (!result.success) {
             return res.status(401).json({
                 success: false,
-                message: "Invalid or expired refresh token"
+                message: "Invalid Credientals"
             })
         }
 
-        const user = await UserModel.findById(result.decoded.sub).select("+refreshTokenHash")
+        const session = await sessionModel.findOne({
+            _id: result.decoded.sid,
+            userId: result.decoded.sub,
+            refreshTokenHash: hashToken(incomingRefreshToken),
+            revokedAt: null,
+            expiresAt: { $gt: new Date() }
+        });
 
-        const incomingTokenHash = hashToken(refreshToken);
-
-        if (!user || user.refreshTokenHash !== incomingTokenHash) {
+        if (!session) {
             return res.status(401).json({
                 success: false,
-                message: "Invalid refresh token"
+                message: "Invalid or revoked session"
             });
         }
 
-        const newAccessToken = GenerateAccessToken(user._id);
-        const newRefreshToken = GenerateRefreshToken(user._id);
+        const newAccessToken = generateAccessToken(
+            result.decoded.sub,
+            result.decoded.sid
+        );
 
-        user.refreshTokenHash = hashToken(newRefreshToken);
-        await user.save();
+        const newRefreshToken = generateRefreshToken(
+            result.decoded.sub,
+            result.decoded.sid
+        );
+
+        const updatedSession = await sessionModel.findOneAndUpdate(
+            {
+                _id: session._id,
+                refreshTokenHash: hashToken(incomingRefreshToken),
+                revokedAt: null,
+                expiresAt: { $gt: new Date() }
+            },
+            {
+                $set: {
+                    refreshTokenHash: hashToken(newRefreshToken),
+                    expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
+                }
+            },
+            {returnDocument: "after"}
+        );
+
+        if (!updatedSession) {
+            return res.status(401).json({
+                success: false,
+                message: "Session already refreshed or revoked"
+            });
+        }
 
         res.cookie("refreshToken", newRefreshToken, {
             httpOnly: true,
-            secure: process.env.NODE_ENV === "production",
+            secure: config.NODE_ENV === "production",
             sameSite: "strict",
-            maxAge: 7 * 24 * 60 * 60 * 1000
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+            path: "/"
         });
 
         return res.status(200).json({
             success: true,
-            message: "Token refreshed successfully",
             accessToken: newAccessToken
         });
+
     } catch (error) {
-        return res.status(401).json({
+        devLog(error.stack)
+        return res.status(500).json({
             success: false,
-            message: "Invalid or expired refresh token"
-        });
+            message: "Internal server error"
+        })
     }
 }
