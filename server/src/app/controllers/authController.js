@@ -170,10 +170,7 @@ export const refreshToken = async (req, res) => {
             })
         }
 
-        const result = verifyRefreshToken(
-            incomingRefreshToken,
-            config.REFRESH_TOKEN_SECRET
-        )
+        const result = verifyRefreshToken(incomingRefreshToken)
 
         if (!result.success) {
             return res.status(401).json({
@@ -257,10 +254,8 @@ export const logout = async (req, res) => {
         const incomingRefreshToken = req.cookies?.refreshToken;
 
         if (incomingRefreshToken) {
-            const result = verifyRefreshToken(
-                incomingRefreshToken,
-                config.REFRESH_TOKEN_SECRET
-            );
+            
+            const result = verifyRefreshToken(incomingRefreshToken);
 
             if (result.success) {
                 await sessionModel.findOneAndUpdate(
