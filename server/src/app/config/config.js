@@ -8,6 +8,7 @@ const ACCESS_TOKEN_EXPIRY = process.env.ACCESS_TOKEN_EXPIRY;
 const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET
 const REFRESH_TOKEN_EXPIRY = process.env.REFRESH_TOKEN_EXPIRY
 const NODE_ENV = process.env.NODE_ENV
+const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173"
 
 if (!MONGO_URI) throw new Error("MONGO_URI is missing")
 if (!ACCESS_TOKEN_SECRET) throw new Error("ACCESS_TOKEN_SECRET is missing")
@@ -23,7 +24,8 @@ const config = {
     ACCESS_TOKEN_SECRET,
     REFRESH_TOKEN_EXPIRY,
     REFRESH_TOKEN_SECRET,
-    NODE_ENV
+    NODE_ENV,
+    CLIENT_URL
 };
 
 export default config;

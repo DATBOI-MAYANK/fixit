@@ -39,7 +39,7 @@ export const validateRegister = [
 
     body('role')
         .optional()
-        .isIn(['customer', 'admin']).withMessage('Invalid role'),
+        .isIn(['customer', 'provider', 'admin']).withMessage('Invalid role'),
     validate
 
 ]
