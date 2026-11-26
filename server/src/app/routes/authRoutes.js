@@ -1,5 +1,5 @@
 import { Router } from "express"
-import { register, login, me, refreshToken } from "../controllers/authController.js"
+import { register, login, me, refreshToken, logout } from "../controllers/authController.js"
 import { validateLogin, validateRegister } from "../validators/authValidator.js"
 import { identifyUser } from "../middlewares/authMiddleware.js"
 
@@ -12,5 +12,7 @@ router.post("/login", validateLogin, login)
 router.post("/me", identifyUser, me)
 
 router.post("/refresh", refreshToken);
+
+router.post("/logout",identifyUser,logout)
 
 export default router
