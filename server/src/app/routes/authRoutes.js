@@ -9,7 +9,7 @@ router.post("/register", validateRegister, register)
 
 router.post("/login", validateLogin, login)
 
-router.post("/me", identifyUser, me)
+router.get("/me", identifyUser, me)
 
 router.post("/refresh", refreshToken);
 

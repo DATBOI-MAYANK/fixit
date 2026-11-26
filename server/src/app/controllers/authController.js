@@ -14,7 +14,7 @@ export const register = async (req, res) => {
 
         if (existingUser) {
             return res.status(409).json({
-                suceess: false,
+                success: false,
                 message: "User already exists"
             })
         }
@@ -29,7 +29,7 @@ export const register = async (req, res) => {
         })
 
         return res.status(201).json({
-            suceess: true,
+            success: true,
             message: "User registered successfully",
             user: {
                 id: user._id,
@@ -166,7 +166,7 @@ export const refreshToken = async (req, res) => {
         if (!incomingRefreshToken) {
             return res.status(401).json({
                 success: false,
-                message: "Refresh token misssing"
+                message: "Refresh token missing"
             })
         }
 
@@ -175,7 +175,7 @@ export const refreshToken = async (req, res) => {
         if (!result.success) {
             return res.status(401).json({
                 success: false,
-                message: "Invalid Credientals"
+                message: "Invalid credentials"
             })
         }
 

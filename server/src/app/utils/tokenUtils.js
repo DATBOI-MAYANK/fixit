@@ -21,12 +21,12 @@ export const verifyAccessToken = (token) => {
     try {
         const decoded = jwt.verify(token, config.ACCESS_TOKEN_SECRET);
         return {
-            success: "true",
+            success: true,
             decoded
         }
     } catch (error) {
         return {
-            success: "false",
+            success: false,
             message: error.message
         }
     }
@@ -50,12 +50,12 @@ export const verifyRefreshToken = (token) => {
         const decoded = jwt.verify(token, config.REFRESH_TOKEN_SECRET)
 
         return {
-            success: "true",
+            success: true,
             decoded
         }
     } catch (error) {
         return {
-            success: "false",
+            success: false,
             message: error.message
         }
     }

@@ -9,7 +9,7 @@ export const identifyUser = async (req, res, next) => {
 
         if (!accessToken) {
             return res.status(401).json({
-                success: "false",
+                success: false,
                 message: "Unauthorized: Access token missing"
             })
         }
@@ -20,7 +20,7 @@ export const identifyUser = async (req, res, next) => {
 
         if (!result.success) {
             return res.status(401).json({
-                success: "false",
+                success: false,
                 message: "Invalid access token"
             })
         }
