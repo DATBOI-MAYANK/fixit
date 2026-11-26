@@ -251,3 +251,49 @@ export const refreshToken = async (req, res) => {
         })
     }
 }
+
+export const logout = async (req, res) => {
+    try {
+        const incomingRefreshToken = req.cookies?.refreshToken;
+
+        if (incomingRefreshToken) {
+            const result = verifyRefreshToken(
+                incomingRefreshToken,
+                config.REFRESH_TOKEN_SECRET
+            );
+
+            if (result.success) {
+                await sessionModel.findOneAndUpdate(
+                    {
+                        _id: result.decoded.sid,
+                        userId: result.decoded.sub,
+                        revokedAt: null
+                    },
+                    {
+                        $set: { revokedAt: new Date() }
+                    }
+                );
+            }
+        }
+
+        res.clearCookie("refreshToken", {
+            httpOnly: true,
+            secure: config.NODE_ENV === "production",
+            sameSite: "strict",
+            path: "/"
+        });
+
+        return res.status(200).json({
+            success: true,
+            message: "Logged out successfully"
+        });
+
+    } catch (error) {
+        devLog(error.stack);
+        return res.status(500).json({
+            success: false,
+            message: "Internal server error"
+        });
+    }
+};
+
