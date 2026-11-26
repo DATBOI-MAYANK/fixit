@@ -1,0 +1,215 @@
+import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
+import authAPI from "./authAPI";
+
+// ─── Async Thunks ────────────────────────────────────────────────────────────
+
+export const registerUser = createAsyncThunk(
+  "auth/register",
+  async (userData, { rejectWithValue }) => {
+    try {
+      const res = await authAPI.register(userData);
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || { message: "Registration failed" });
+    }
+  }
+);
+
+export const loginUser = createAsyncThunk(
+  "auth/login",
+  async (credentials, { rejectWithValue }) => {
+    try {
+      const res = await authAPI.login(credentials);
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || { message: "Login failed" });
+    }
+  }
+);
+
+export const fetchMe = createAsyncThunk(
+  "auth/me",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await authAPI.me();
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || { message: "Failed to fetch user" });
+    }
+  }
+);
+
+export const refreshUserToken = createAsyncThunk(
+  "auth/refresh",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await authAPI.refresh();
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || { message: "Token refresh failed" });
+    }
+  }
+);
+
+export const logoutUser = createAsyncThunk(
+  "auth/logout",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await authAPI.logout();
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || { message: "Logout failed" });
+    }
+  }
+);
+
+// ─── Slice ───────────────────────────────────────────────────────────────────
+
+const initialState = {
+  user: null,
+  accessToken: localStorage.getItem("accessToken") || null,
+  isAuthenticated: false,
+  isLoading: false,
+  isInitializing: true,   // true while /me is being checked on app start
+  error: null,
+  successMessage: null,
+  selectedRole: null,     // "customer" | "provider"  (role selection screen)
+};
+
+const authSlice = createSlice({
+  name: "auth",
+  initialState,
+  reducers: {
+    setCredentials(state, action) {
+      const { user, accessToken } = action.payload;
+      state.user = user;
+      state.accessToken = accessToken;
+      state.isAuthenticated = true;
+      state.isInitializing = false;
+      if (accessToken) localStorage.setItem("accessToken", accessToken);
+    },
+    clearCredentials(state) {
+      state.user = null;
+      state.accessToken = null;
+      state.isAuthenticated = false;
+      state.isInitializing = false;
+      localStorage.removeItem("accessToken");
+    },
+    setSelectedRole(state, action) {
+      state.selectedRole = action.payload;
+    },
+    clearError(state) {
+      state.error = null;
+    },
+    clearSuccess(state) {
+      state.successMessage = null;
+    },
+    setInitializing(state, action) {
+      state.isInitializing = action.payload;
+    },
+  },
+  extraReducers: (builder) => {
+    // ── Register ─────────────────────────────────────────────────────────────
+    builder
+      .addCase(registerUser.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(registerUser.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.successMessage = action.payload.message || "Registration successful!";
+      })
+      .addCase(registerUser.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload?.message || "Registration failed";
+      });
+
+    // ── Login ─────────────────────────────────────────────────────────────────
+    builder
+      .addCase(loginUser.pending, (state) => {
+        state.isLoading = true;
+        state.error = null;
+      })
+      .addCase(loginUser.fulfilled, (state, action) => {
+        state.isLoading = false;
+        state.user = action.payload.user;
+        state.accessToken = action.payload.accessToken;
+        state.isAuthenticated = true;
+        state.successMessage = action.payload.message;
+        localStorage.setItem("accessToken", action.payload.accessToken);
+      })
+      .addCase(loginUser.rejected, (state, action) => {
+        state.isLoading = false;
+        state.error = action.payload?.message || "Login failed";
+      });
+
+    // ── Fetch Me ──────────────────────────────────────────────────────────────
+    builder
+      .addCase(fetchMe.pending, (state) => {
+        state.isInitializing = true;
+      })
+      .addCase(fetchMe.fulfilled, (state, action) => {
+        state.user = action.payload.user;
+        state.isAuthenticated = true;
+        state.isInitializing = false;
+      })
+      .addCase(fetchMe.rejected, (state) => {
+        state.user = null;
+        state.accessToken = null;
+        state.isAuthenticated = false;
+        state.isInitializing = false;
+        localStorage.removeItem("accessToken");
+      });
+
+    // ── Refresh Token ─────────────────────────────────────────────────────────
+    builder
+      .addCase(refreshUserToken.fulfilled, (state, action) => {
+        state.accessToken = action.payload.accessToken;
+        localStorage.setItem("accessToken", action.payload.accessToken);
+      })
+      .addCase(refreshUserToken.rejected, (state) => {
+        state.user = null;
+        state.accessToken = null;
+        state.isAuthenticated = false;
+        localStorage.removeItem("accessToken");
+      });
+
+    // ── Logout ────────────────────────────────────────────────────────────────
+    builder
+      .addCase(logoutUser.fulfilled, (state) => {
+        state.user = null;
+        state.accessToken = null;
+        state.isAuthenticated = false;
+        state.isLoading = false;
+        localStorage.removeItem("accessToken");
+      })
+      .addCase(logoutUser.rejected, (state) => {
+        // force clear even if request failed
+        state.user = null;
+        state.accessToken = null;
+        state.isAuthenticated = false;
+        localStorage.removeItem("accessToken");
+      });
+  },
+});
+
+export const {
+  setCredentials,
+  clearCredentials,
+  setSelectedRole,
+  clearError,
+  clearSuccess,
+  setInitializing,
+} = authSlice.actions;
+
+// ─── Selectors ────────────────────────────────────────────────────────────────
+export const selectUser = (state) => state.auth.user;
+export const selectIsAuthenticated = (state) => state.auth.isAuthenticated;
+export const selectIsLoading = (state) => state.auth.isLoading;
+export const selectAuthError = (state) => state.auth.error;
+export const selectSuccessMessage = (state) => state.auth.successMessage;
+export const selectAccessToken = (state) => state.auth.accessToken;
+export const selectIsInitializing = (state) => state.auth.isInitializing;
+export const selectSelectedRole = (state) => state.auth.selectedRole;
+
+export default authSlice.reducer;
