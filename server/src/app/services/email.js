@@ -1,19 +1,20 @@
 import transporter from "./transporter.js";
+import config from "../config/config.js";
 
-const sendEmail = async (to, subject, text, html) => {
+const sendEmail = async ({ to, subject, html }) => {
   try {
     const info = await transporter.sendMail({
-      from: `"Your Name" <${process.env.EMAIL_USER}>`, // sender address
-      to, 
+      from: `"FixIt" <${config.GOOGLE_EMAIL_USER}>`, // sender address
+      to,
       subject,
-      text, 
       html,
     });
 
     console.log('Message sent: %s', info.messageId);
-    console.log('Preview URL: %s', nodemailer.getTestMessageUrl(info));
+    return info;
   } catch (error) {
     console.error('Error sending email:', error);
+    throw error;
   }
 };
 

@@ -1,9 +1,9 @@
 import express from "express";
 import cors from "cors";
 import router from "./routes/authRoutes.js";
+import verificationRouter from "./routes/verificationRoutes.js";
 import cookieParser from "cookie-parser";
 import config from "./config/config.js";
-import transporter from "./services/transporter.js";
 
 const app = express();
 
@@ -19,5 +19,6 @@ app.use(express.json())
 app.use(cookieParser())
 
 app.use("/api/auth", router)
+app.use("/api/verification",verificationRouter)
 
 export default app;
