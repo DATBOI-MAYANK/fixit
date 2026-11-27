@@ -9,6 +9,10 @@ const REFRESH_TOKEN_SECRET = process.env.REFRESH_TOKEN_SECRET
 const REFRESH_TOKEN_EXPIRY = process.env.REFRESH_TOKEN_EXPIRY
 const NODE_ENV = process.env.NODE_ENV
 const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173"
+const GOOGLE_EMAIL_USER = process.env.GOOGLE_EMAIL_USER
+const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID
+const GOOGLE_CLIENT_SECRET = process.env.GOOGLE_CLIENT_SECRET
+const GOOGLE_REFRESH_TOKEN = process.env.GOOGLE_REFRESH_TOKEN
 
 if (!MONGO_URI) throw new Error("MONGO_URI is missing")
 if (!ACCESS_TOKEN_SECRET) throw new Error("ACCESS_TOKEN_SECRET is missing")
@@ -25,7 +29,11 @@ const config = {
     REFRESH_TOKEN_EXPIRY,
     REFRESH_TOKEN_SECRET,
     NODE_ENV,
-    CLIENT_URL
+    CLIENT_URL,
+    GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET,
+    GOOGLE_EMAIL_USER,
+    GOOGLE_REFRESH_TOKEN
 };
 
 export default config;

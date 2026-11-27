@@ -3,8 +3,10 @@ import cors from "cors";
 import router from "./routes/authRoutes.js";
 import cookieParser from "cookie-parser";
 import config from "./config/config.js";
+import transporter from "./services/transporter.js";
 
 const app = express();
+
 
 app.use(cors({
     origin: config.CLIENT_URL || "http://localhost:5173",
