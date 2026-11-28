@@ -15,6 +15,7 @@ import ResetPasswordPage from "./features/auth/ResetPasswordPage";
 
 // Protected pages
 import DashboardPage from "./features/dashboard/DashboardPage";
+import ProfilePage from "./features/profile/ProfilePage";
 
 const AppRoutes = () => {
   const dispatch = useDispatch();
@@ -47,13 +48,12 @@ const AppRoutes = () => {
           <Route path="/reset-password" element={<ResetPasswordPage />} />
         </Route>
 
-        {/* OTP verification — semi-public (after register) */}
-        <Route path="/verify/email" element={<EmailVerifyPage />} />
-        <Route path="/verify/phone" element={<PhoneVerifyPage />} />
-
         {/* ── Protected routes ── */}
         <Route element={<ProtectedRoute />}>
           <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/verify/email" element={<EmailVerifyPage />} />
+          <Route path="/verify/phone" element={<PhoneVerifyPage />} />
         </Route>
 
         {/* Catch-all */}

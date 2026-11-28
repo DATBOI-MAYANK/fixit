@@ -1,8 +1,8 @@
 import { useSelector, useDispatch } from "react-redux";
-import { selectUser, selectIsAuthenticated, logoutUser } from "../../features/auth/authSlice";
+import { selectUser, logoutUser } from "../../features/auth/authSlice";
 import { useNavigate } from "react-router-dom";
 import { FixItLogo } from "../../components/ui";
-import { LogOut } from "lucide-react";
+import { CheckCircle2, ChevronRight, Clock, LogOut } from "lucide-react";
 
 const DashboardPage = () => {
   const user = useSelector(selectUser);
@@ -34,7 +34,24 @@ const DashboardPage = () => {
 
       {/* Content */}
       <main className="max-w-4xl mx-auto px-4 py-10">
-        <div className="auth-card mb-6">
+        {!user?.isEmailVerified && (
+          <div
+            onClick={() => navigate("/profile")}
+            className="mb-6 p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between gap-4 cursor-pointer hover:bg-amber-100/70 transition-colors"
+          >
+            <div className="text-sm text-amber-900">
+              <strong>Verify your email</strong> to complete your profile and unlock all features.
+            </div>
+            <span className="text-xs font-semibold text-brand-orange whitespace-nowrap flex items-center gap-1">
+              Verify Now <ChevronRight size={14} />
+            </span>
+          </div>
+        )}
+
+        <div
+          onClick={() => navigate("/profile")}
+          className="auth-card mb-6 cursor-pointer hover:shadow-card-hover transition-shadow flex items-center justify-between gap-4"
+        >
           <div className="flex items-center gap-4">
             <div className="w-14 h-14 bg-brand-orange-light rounded-full flex items-center justify-center text-2xl font-bold text-brand-orange">
               {user?.name?.[0]?.toUpperCase() || "U"}
@@ -42,20 +59,39 @@ const DashboardPage = () => {
             <div>
               <h1 className="font-heading font-bold text-xl text-text-primary">{user?.name}</h1>
               <p className="text-text-muted text-sm">{user?.email}</p>
-              <span className="inline-flex items-center gap-1 mt-1 text-xs font-medium px-2 py-0.5 rounded-full bg-brand-orange-light text-brand-orange capitalize">
-                {user?.role || "customer"}
-              </span>
+              <div className="flex flex-wrap items-center gap-2 mt-1.5">
+                <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-brand-orange-light text-brand-orange capitalize">
+                  {user?.role || "customer"}
+                </span>
+                {user?.isEmailVerified ? (
+                  <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-green-50 text-success border border-green-200">
+                    <CheckCircle2 size={12} /> Verified
+                  </span>
+                ) : (
+                  <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
+                    <Clock size={12} /> Email Unverified
+                  </span>
+                )}
+              </div>
             </div>
           </div>
+
+          <span className="text-sm font-medium text-brand-orange hidden sm:flex items-center gap-1">
+            Complete Profile <ChevronRight size={16} />
+          </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {[
             { icon: "📋", label: "My Bookings", desc: "View and manage your bookings" },
             { icon: "⭐", label: "Reviews", desc: "Your ratings and feedback" },
-            { icon: "⚙️", label: "Settings", desc: "Profile and preferences" },
+            { icon: "⚙️", label: "Profile & Verification", desc: "Personal info and verification", to: "/profile" },
           ].map((card) => (
-            <div key={card.label} className="auth-card cursor-pointer hover:shadow-card-hover transition-shadow">
+            <div
+              key={card.label}
+              onClick={() => card.to && navigate(card.to)}
+              className="auth-card cursor-pointer hover:shadow-card-hover transition-shadow"
+            >
               <div className="text-3xl mb-3">{card.icon}</div>
               <h3 className="font-heading font-semibold text-text-primary">{card.label}</h3>
               <p className="text-text-muted text-sm mt-1">{card.desc}</p>

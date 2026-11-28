@@ -20,9 +20,41 @@ export const loginUser = createAsyncThunk(
   async (credentials, { rejectWithValue }) => {
     try {
       const res = await authAPI.login(credentials);
-      return res.data;
+      const { accessToken } = res.data;
+      try {
+        const meRes = await authAPI.me({
+          headers: { Authorization: `Bearer ${accessToken}` },
+        });
+        return { ...res.data, user: meRes.data.user };
+      } catch {
+        return res.data;
+      }
     } catch (err) {
       return rejectWithValue(err.response?.data || { message: "Login failed" });
+    }
+  }
+);
+
+export const sendEmailOtp = createAsyncThunk(
+  "auth/sendEmailOtp",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await authAPI.sendEmailOtp();
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || { message: "Failed to send verification OTP" });
+    }
+  }
+);
+
+export const verifyEmailOtp = createAsyncThunk(
+  "auth/verifyEmailOtp",
+  async (otp, { rejectWithValue }) => {
+    try {
+      const res = await authAPI.verifyEmailOtp(otp);
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || { message: "Failed to verify email OTP" });
     }
   }
 );
@@ -190,6 +222,13 @@ const authSlice = createSlice({
         state.isAuthenticated = false;
         localStorage.removeItem("accessToken");
       });
+
+    // ── Verify Email OTP ──────────────────────────────────────────────────────
+    builder.addCase(verifyEmailOtp.fulfilled, (state) => {
+      if (state.user) {
+        state.user.isEmailVerified = true;
+      }
+    });
   },
 });
 

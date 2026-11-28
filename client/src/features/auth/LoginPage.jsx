@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { Mail, Phone } from "lucide-react";
+import { Mail } from "lucide-react";
 import AuthLayout from "../../components/layout/AuthLayout";
 import {
   InputField,
@@ -15,21 +15,27 @@ import {
   selectIsLoading,
   selectAuthError,
   selectIsAuthenticated,
+  selectUser,
   clearError,
 } from "./authSlice";
 
 const LoginPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const isLoading = useSelector(selectIsLoading);
   const error = useSelector(selectAuthError);
   const isAuthenticated = useSelector(selectIsAuthenticated);
+  const user = useSelector(selectUser);
+  const justRegistered = location.state?.registered;
 
   const [form, setForm] = useState({ email: "", password: "", remember: false });
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
-    if (isAuthenticated) navigate("/dashboard", { replace: true });
+    if (isAuthenticated) {
+      navigate("/dashboard", { replace: true });
+    }
   }, [isAuthenticated, navigate]);
 
   useEffect(() => {
@@ -67,6 +73,12 @@ const LoginPage = () => {
       <p className="text-text-muted mt-2 text-base">Sign in to continue to FixIt.</p>
 
       <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-5" noValidate>
+        {justRegistered && !error && (
+          <div className="p-3 rounded-lg bg-green-50 border border-green-200 text-success text-sm flex items-start gap-2 animate-fade-in">
+            <span>✓</span>
+            <span>Account created! Sign in to verify your email and continue.</span>
+          </div>
+        )}
         <FormError message={error} />
 
         <InputField
