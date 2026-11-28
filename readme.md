@@ -123,30 +123,10 @@ Never commit your actual credentials or `.env` files to GitHub.
 
 FixIt is an evolving project, and contributions are welcome!
 
-You can contribute by:
+Read our [Contributing Guide](CONTRIBUTING.md) before submitting changes.
 
-- Reporting bugs and suggesting improvements.
-- Improving the user interface and user experience.
-- Adding new service categories.
-- Improving authentication and security.
-- Developing customer and worker features.
-- Optimizing backend APIs.
-- Improving booking and service management workflows.
+Check [GitHub Issues](https://github.com/Ranjan042/fixit/issues) to find tasks and improvements.
 
-### Contribution Steps
-
-1. Fork this repository.
-2. Create a new feature branch.
-3. Make your changes.
-4. Commit and push your changes.
-5. Open a Pull Request describing your contribution.
-
-```bash
-git checkout -b feature/your-feature
-git add .
-git commit -m "Add: your feature"
-git push origin feature/your-feature
-```
 
 ## 📌 Development Status
 
