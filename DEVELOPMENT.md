@@ -5,9 +5,9 @@ This document tracks the development progress of FixIt.
 > **Status:** Under Development
 
 ## 1. Authentication & Authorization
-- [ ] User authentication
-- [ ] Basic login functionality
-- [ ] Email OTP verification completion
+- [x] User authentication
+- [x] Basic login functionality
+- [x] Email OTP verification completion
 - [ ] Phone OTP verification
 - [ ] Refresh token management
 - [ ] Role-based authorization
